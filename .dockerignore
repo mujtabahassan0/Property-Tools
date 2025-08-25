@@ -1,0 +1,41 @@
+# Git
+.git
+.gitignore
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+venv/
+ENV/
+.env
+*.log
+
+# Django stuff
+local_settings.py
+db.sqlite3
+db.sqlite3-journal
+
+# Docker
+Dockerfile
+docker-compose.yml
+.dockerignore
+
+# Development/IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# OS specific
+.DS_Store
+Thumbs.db
+
+# Media and user uploaded files (these will be mounted as volumes)
+media/
+user_files/
+
+# Nginx and Certbot files
+nginx/certbot/ 

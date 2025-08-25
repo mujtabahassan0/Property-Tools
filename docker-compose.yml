@@ -1,0 +1,75 @@
+version: '3.8'
+
+services:
+  web:
+    build: .
+    restart: always
+    expose:
+      - "8000"
+    env_file:
+      - .env
+    environment:
+      - POPPLER_PATH=/usr/bin
+    volumes:
+      - ./media:/app/media
+      - ./user_files:/app/user_files
+      - ./static:/app/static
+      - ./propertytools_backend:/app/propertytools_backend
+      - ./auth_app:/app/auth_app
+      - ./lease:/app/lease
+      - ./loans:/app/loans
+      - ./insurance:/app/insurance
+      - ./property:/app/property
+      - ./finance:/app/finance
+      - ./association:/app/association
+      - ./services:/app/services
+      - ./property_taxes:/app/property_taxes
+      - ./documents:/app/documents
+      - ./reports:/app/reports
+      - ./forecast:/app/forecast
+      - ./dashboard:/app/dashboard
+      - ./package:/app/package
+      - ./filesystem:/app/filesystem
+      - ./transactions:/app/transactions
+      - ./manage.py:/app/manage.py
+    command: >
+      sh -c "
+      pip install --no-cache-dir -r requirements.txt &&
+      echo 'Making migrations for auth_app...' &&
+      python manage.py makemigrations auth_app --noinput &&
+      echo 'Making migrations for other apps...' &&
+      python manage.py makemigrations --noinput &&
+      echo 'Applying all migrations...' &&
+      python manage.py migrate --noinput &&
+      echo 'Collecting static files...' &&
+      python manage.py collectstatic --noinput &&
+      echo 'Starting Gunicorn...' &&
+      gunicorn --workers 3 --bind 0.0.0.0:8000 --log-level debug propertytools_backend.wsgi:application"
+
+  nginx:
+    image: nginx:latest
+    restart: always
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./nginx/conf:/etc/nginx/conf.d
+      - ./static:/app/static
+      - ./media:/app/media
+      - ./nginx/certbot/conf:/etc/letsencrypt
+      - ./nginx/certbot/www:/var/www/certbot
+    depends_on:
+      - web
+    command: "/bin/sh -c 'while :; do sleep 6h & wait $${!}; nginx -s reload; done & nginx -g \"daemon off;\"'"
+
+  certbot:
+    image: certbot/certbot:latest
+    volumes:
+      - ./nginx/certbot/conf:/etc/letsencrypt
+      - ./nginx/certbot/www:/var/www/certbot
+    depends_on:
+      - nginx
+
+volumes:
+  media_data:
+  user_files_data: 
